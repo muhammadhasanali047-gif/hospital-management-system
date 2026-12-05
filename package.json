@@ -2,6 +2,7 @@
   "name": "hms-monorepo",
   "version": "1.0.0",
   "private": true,
+  "main": "backend/dist/index.js",
   "scripts": {
     "build": "cd backend && npm install --include=dev && npm run build && cd ../frontend && npm install --include=dev && npm run build",
     "start": "node backend/dist/index.js",
