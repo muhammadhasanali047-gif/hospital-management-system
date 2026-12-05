@@ -33,11 +33,11 @@ if (globalRef.sequelizeInstance) {
   });
   globalRef.sequelizeInstance = sequelize;
 } else {
-  const host = (process.env.DB_HOST || '46.17.175.230').trim();
+  const host = (process.env.DB_HOST || '127.0.0.1').trim();
   const port = parseInt(process.env.DB_PORT || '3306');
-  const database = (process.env.DB_NAME || 'u526981273_drtalha_db').trim();
-  const user = (process.env.DB_USER || 'u526981273_drtalha_db').trim();
-  const password = process.env.DB_PASSWORD || 'Pak@pass.3499';
+  const database = (process.env.DB_NAME || 'hms_db').trim();
+  const user = (process.env.DB_USER || 'root').trim();
+  const password = process.env.DB_PASSWORD || '';
 
   const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
   const maxPool = isServerless ? parseInt(process.env.DB_POOL_MAX || '2') : parseInt(process.env.DB_POOL_MAX || '5');

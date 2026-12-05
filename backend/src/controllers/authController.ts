@@ -61,16 +61,22 @@ export const login = async (req: Request, res: Response) => {
       }
     }
 
+    // Resolve legacy User ID for ActivityLog FK compatibility when logging in via SystemUser
+    const legacyUserForAudit = await User.findOne({ where: { email: normEmail }, attributes: ['id'] }).catch(() => null);
+    const auditUserId = legacyUserForAudit ? legacyUserForAudit.id : null;
+
     if (!isMatch) {
-      try {
-        await ActivityLog.create({
-          userId: user.id,
-          action: 'Login Failed',
-          details: `Failed sign-in attempt for email: ${normEmail}. Incorrect password entered.`,
-          ipAddress: ipStr,
-        });
-      } catch (lErr) {
-        console.error('[AuditLog Error]:', lErr);
+      if (auditUserId) {
+        try {
+          await ActivityLog.create({
+            userId: auditUserId,
+            action: 'Login Failed',
+            details: `Failed sign-in attempt for email: ${normEmail}. Incorrect password entered.`,
+            ipAddress: ipStr,
+          });
+        } catch (lErr) {
+          console.error('[AuditLog Error]:', lErr);
+        }
       }
       return res.status(401).json({ message: 'Invalid password. Please check your credentials.' });
     }
@@ -93,15 +99,17 @@ export const login = async (req: Request, res: Response) => {
     );
 
     // Track activity audit safely
-    try {
-      await ActivityLog.create({
-        userId: user.id,
-        action: 'Login',
-        details: `Successful sign-in. Session token generated for role: ${user.role}.`,
-        ipAddress: ipStr,
-      });
-    } catch (lErr) {
-      console.error('[AuditLog Error]:', lErr);
+    if (auditUserId) {
+      try {
+        await ActivityLog.create({
+          userId: auditUserId,
+          action: 'Login',
+          details: `Successful sign-in. Session token generated for role: ${user.role}.`,
+          ipAddress: ipStr,
+        });
+      } catch (lErr) {
+        console.error('[AuditLog Error]:', lErr);
+      }
     }
 
     const isProduction = process.env.NODE_ENV === 'production';

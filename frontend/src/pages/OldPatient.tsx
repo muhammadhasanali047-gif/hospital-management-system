@@ -153,7 +153,7 @@ export const OldPatient: React.FC = () => {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const vDateStr = typeof lastVisit === 'string' ? lastVisit.split('T')[0] : new Date(lastVisit).toISOString().split('T')[0];
+      const vDateStr = new Date(lastVisit).toISOString().split('T')[0];
       const visitDate = new Date(`${vDateStr}T00:00:00.000`);
 
       const diffTime = Math.max(0, today.getTime() - visitDate.getTime());

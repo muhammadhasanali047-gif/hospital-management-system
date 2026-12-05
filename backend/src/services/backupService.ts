@@ -73,6 +73,9 @@ export class BackupService {
    */
   private async generatePureSqlDump(): Promise<string> {
     await sequelize.authenticate();
+    if (sequelize.getDialect() !== 'mysql') {
+      throw new Error(`Pure SQL dump is only supported on MySQL (current dialect: ${sequelize.getDialect()}).`);
+    }
     const [tablesResult]: any = await sequelize.query('SHOW TABLES;');
     const tableKey = Object.keys(tablesResult[0] || {})[0];
     const tableNames: string[] = tablesResult.map((r: any) => r[tableKey]).filter(Boolean);

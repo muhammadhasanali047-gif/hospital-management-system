@@ -51,7 +51,7 @@ export const Settings: React.FC = () => {
       setDiagLatency(duration);
       setDiagStatus('online');
       setDiagDetails({
-        nodeEnv: process.env.NODE_ENV || 'production',
+        nodeEnv: import.meta.env.MODE || 'production',
         apiEndpoint: '/api',
         storageEngine: 'Local & Database Stack',
         authMode: 'JWT Bearer Token',

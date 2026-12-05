@@ -5,7 +5,7 @@ export interface UserSession {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'doctor' | 'receptionist' | 'nurse' | 'pharmacist' | 'accountant' | 'patient';
+  role: 'admin' | 'doctor' | 'receptionist' | 'nurse' | 'pharmacist' | 'accountant' | 'lab_technician' | 'patient';
   profileId: number | null;
 }
 

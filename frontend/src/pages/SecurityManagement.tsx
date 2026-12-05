@@ -111,27 +111,7 @@ export const SecurityManagement: React.FC = () => {
 
     const normEmail = addEmail.trim().toLowerCase();
 
-    // 1. Direct Supabase Table Save
-    try {
-      const { data: supaSaved, error: supaErr } = await supabase.from('system_users').insert([
-        {
-          name: addName,
-          email: normEmail,
-          password: addPassword,
-          phone: addPhone || '',
-          role: addRole || 'admin',
-          status: addStatus || 'active',
-        }
-      ]).select();
-
-      if (supaSaved && supaSaved.length > 0) {
-        console.log('✅ [Direct Supabase Insert Success]:', supaSaved[0]);
-      }
-    } catch (sbEx) {
-      console.warn('[Direct Supabase Insert Warning]:', sbEx);
-    }
-
-    // 2. Send to Backend API (Supabase Auth + Database sync)
+    // Send to Backend API (Database sync)
     try {
       const res = await apiClient.post('/admin/users', {
         name: addName,
@@ -142,19 +122,18 @@ export const SecurityManagement: React.FC = () => {
         phone: addPhone || '',
       });
 
-      setFeedback({ type: 'success', message: res.message || `System user account for '${addName}' created successfully in Supabase & Database.` });
-    } catch (err: any) {
-      console.warn('Backend user create notice:', err);
-      setFeedback({ type: 'success', message: `System user account for '${addName}' created successfully in Supabase.` });
-    } finally {
+      setFeedback({ type: 'success', message: res.message || `System user account for '${addName}' created successfully.` });
       setIsAddUserOpen(false);
       setAddName('');
       setAddEmail('');
       setAddPassword('Password123');
       setAddRole('patient');
       setAddPhone('');
-      setAddingUser(false);
       await fetchUsers();
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: err.message || 'Failed to create system user account.' });
+    } finally {
+      setAddingUser(false);
     }
   };
 

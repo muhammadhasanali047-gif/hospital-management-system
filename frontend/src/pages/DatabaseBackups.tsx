@@ -17,7 +17,6 @@ import {
   Copy,
   Download,
   Cloud,
-  CloudCheck,
   CloudOff,
   Calendar,
   Clock,
@@ -84,7 +83,7 @@ export const DatabaseBackups: React.FC = () => {
     setEvaluatingStrategy(true);
     setFeedback(null);
     try {
-      const res = await apiClient.post('/admin/backups/evaluate-strategy');
+      const res = await apiClient.post('/admin/backups/evaluate-strategy', {});
       setFeedback({
         type: 'success',
         message: res.message || 'Automated backup strategy evaluation completed.'

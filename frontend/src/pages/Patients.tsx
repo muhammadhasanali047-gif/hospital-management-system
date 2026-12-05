@@ -1021,17 +1021,17 @@ export const Patients: React.FC = () => {
       </Modal>
 
       {/* Print Thermal Slip Modal Simulator */}
-      {isPrintOpen && printedToken && (
-        <ThermalPrinter
-          tokenNumber={printedToken.tokenNumber}
-          type={printedToken.type}
-          patientName={selectedPatient?.name || 'Patient'}
-          mrNumber={selectedPatient?.mrNumber || 'MRN-000'}
-          waitingTime={printedToken.waitingTime || 10}
-          detail={printedToken.detail}
-          onClose={() => setIsPrintOpen(false)}
-        />
-      )}
+      <ThermalPrinter
+        isOpen={Boolean(isPrintOpen && printedToken)}
+        onClose={() => setIsPrintOpen(false)}
+        tokenData={printedToken ? {
+          tokenId: String(printedToken.tokenNumber),
+          type: (printedToken.type === 'bill' || printedToken.type === 'lab' ? printedToken.type : 'opd'),
+          patientName: selectedPatient?.name || 'Patient',
+          detail: printedToken.detail || `MR#: ${selectedPatient?.mrNumber || 'MRN-000'}`,
+          timestamp: printedToken.createdAt || new Date(),
+        } : null}
+      />
 
       {/* Doctor EMR Consultation Suite Modal */}
       <DoctorEMRModal
@@ -1039,7 +1039,7 @@ export const Patients: React.FC = () => {
         onClose={() => setIsDoctorEMROpen(false)}
         patientId={selectedPatientId}
         onConsultationSaved={() => {
-          if (selectedPatientId) fetchPatientDetails(selectedPatientId);
+          if (selectedPatientId) handlePatientClick(selectedPatientId);
           fetchPatients();
         }}
       />
