@@ -19,6 +19,19 @@ let sequelize: Sequelize;
 
 if (globalRef.sequelizeInstance) {
   sequelize = globalRef.sequelizeInstance;
+} else if (dbDialect === 'sqlite') {
+  const storagePath = process.env.SQLITE_PATH || path.resolve(__dirname, '../../hms.db');
+  console.log(`[Local SQLite] Initializing Sequelize with local database: ${storagePath}`);
+  sequelize = new Sequelize({
+    dialect: 'sqlite',
+    storage: storagePath,
+    logging: process.env.NODE_ENV === 'development' ? console.log : false,
+    define: {
+      timestamps: true,
+      underscored: false,
+    },
+  });
+  globalRef.sequelizeInstance = sequelize;
 } else {
   const host = (process.env.DB_HOST || '46.17.175.230').trim();
   const port = parseInt(process.env.DB_PORT || '3306');
